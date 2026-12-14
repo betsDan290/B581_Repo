@@ -1,0 +1,19 @@
+Package: B581Final
+Title: Baseball Player Prop Probability Calculator
+Version: 1.00
+Authors@R: 
+    person("Betsy", "Danforth", , "elidanfo@iu.edu", role = c("aut", "cre"))
+Description: This package uses historical baseball player data from the Fangraphs website to 
+              calculate odds and probabilities for certain player propositions. The goal 
+              with this package would be to allow a user to select a certain proposition
+              for a baseball player, calculate the odds based on historical data, and compare
+              to the user's selected sportsbook in order to gain a competitive advantage. The
+              same logic can also be applied to parlays which feature multiple propositions all 
+              included within one bet. 
+License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
+    license
+Encoding: UTF-8
+Imports:
+    baseballr
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
