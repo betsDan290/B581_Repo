@@ -4,7 +4,7 @@
 \alias{strikeoutsProp}
 \title{Calculate Strikeout Prop Probability}
 \usage{
-strikeoutsProp(last, first, threshold, year)
+strikeoutsProp(last, first, threshold, year = 2026, direction = "over")
 }
 \arguments{
 \item{last}{A player's last name.}

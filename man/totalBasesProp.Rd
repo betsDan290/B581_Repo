@@ -4,7 +4,7 @@
 \alias{totalBasesProp}
 \title{Calculate Total Bases Prop Probability}
 \usage{
-totalBasesProp(last, first, threshold, year)
+totalBasesProp(last, first, threshold, year = 2026, direction = "over")
 }
 \arguments{
 \item{last}{A player's last name.}
