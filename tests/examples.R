@@ -1,3 +1,4 @@
+library(baseballprops)
 #contains various test cases and examples for the package
 
 #----------------Get Player ID use----------------
@@ -29,4 +30,4 @@ parlayProp(probabilities = c(strikeoutsProp("Pallante", "Andre", 3.5),
 probToOdds(hitsProp("Donovan", "Brendan", threshold = 2.5, year = 2025, direction = "over"))
 
 #----------------Gadget use----------------
-propGadget()
+#propGadget()

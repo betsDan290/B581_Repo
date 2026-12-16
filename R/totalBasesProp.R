@@ -8,6 +8,7 @@
 #' @param first A player's first name.
 #' @param threshold Total bases threshold.
 #' @param year MLB season year. 
+#' @param direction Selects either over or under for calculation.
 #' 
 #' @return Percentage of games exceeding the threshold.
 #' @export

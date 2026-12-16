@@ -14,6 +14,8 @@ strikeoutsProp(last, first, threshold, year = 2026, direction = "over")
 \item{threshold}{Strikeout threshold.}
 
 \item{year}{MLB season year.}
+
+\item{direction}{Selects either over or under for calculation.}
 }
 \value{
 Percentage of games exceeding the threshold.

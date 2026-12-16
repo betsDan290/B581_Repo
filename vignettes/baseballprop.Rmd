@@ -1,0 +1,154 @@
+---
+title: "baseballprop"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{baseballprop}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+```{r setup}
+library(baseballprops)
+```
+
+
+# Introduction and Background
+The goal of baseballprops is to provide users with functions to scrape historical game data and calculate the corresponding probabilities and odds. This would allow any user to compare odds based on historical data to the odds provided by a given sportsbook to identify discrepancies and gain a competitive advantage. 
+
+The baseballr package is used in order to access the historical player data from the FanGraphs database. This package provides various functions for retrieving player data, but does not provide probability or percentages in the way that could be informative to a user interested in historical player performance. To address that issue, my package uses the FanGraphs data to calculate percentages and build upon the baseballr package by providing functionality specifically designed towards gambling. 
+
+Gambling is a game of chance and one can never fully predict the events of any given game. However, there are still some bets that are more likely to occur than others and the goal of this package is to allow a user to easily identify those. This will help inform a user on which bets to place or not place based upon the results given. This is especially useful when looking at the odds given by sportsbooks as they may differ due to sportsbooks constructing odds in a way where they will always profit no matter the outcome. 
+
+Within the package are functions to calculate the total percentage of games in which a given player exceeded or did not exceed a given threshold of an event (ie. strikeouts, hits). This percentage reflects the historical proportion of games that a player has reached/has not reached that threshold which gives a user a way to evaluate a subsequent appearance. Other functions included in the package specify the calculation of probability to odds and joint probabilities, assuming independence, as would be useful when placing parlay. 
+
+
+# Installation
+You can install the development version of baseballprops from [GitHub](https://github.com/betsDan290/B581_Repo) with:
+
+``` r
+# install.packages("pak")
+pak::pak("betsDan290/B581_Repo")
+library(baseballprops)
+```
+# Package Functions
+getPlayerID - Returns a players FanGraphs ID based on their first and last name. 
+hitsProp - Calculates the historical percentage of games that a specified hitter had over or under the given amount of hits in for the designated season. 
+totalBasesProp - Calculates the historical percentage of games that a specified hitter had over or under the given amount of total bases in for the designated season. 
+strikeoutsProp - Calculates the historical percentage of games that a specified pitcher had over or under the given amount of strikeouts in for the designated season. 
+runsAllowedProp - Calculates the historical percentage of games that a specified pitcher had over or under the given amount of runs allowed in for the designated season. 
+parlayProp - Calculates the combined probability of invidual probabilities occuring at once like in a parlay. 
+probToOdds - Converts a singular probability to American odds.
+propGadget - Launches an interactive Shiny Gadget for a user to more easily use specified functions.
+
+For hits, total bases, strikeouts, and runs allowed, the year variable is automatically set to 2026 with the ability for the user to change it. Similarly, the direction variable is automatically set to over with the ability to be changed. 
+
+Direction must be either over or under to prevent errors. Year must be numeric between 1876 and 2026. First and last name must have a value. If a player with that name is not found, an error will be returned. Finally, threshold must be defined and numeric to avoid errors. 
+
+# Examples
+## Retrieve Player Information
+```{r}
+getPlayerID("Winn", "Masyn")
+```
+
+## Calculate Probabilities
+The package contains four functions that are designed for scraping player data from Fangraphs and calculating historical percentages. Each function takes a player name, a threshold, a year, and a direction (over/under) as parameters. If year and direction are not defined by the user, the default is 2026 and over, respectively. Last name, first name, and threshold all require an input.
+
+### Hits
+The hitsProp function calculates the percentage of games that the given player had a number of hits either higher or lower than the threshold given.
+```{r}
+hitsProp("Winn", "Masyn", threshold = 2.5)
+```
+
+### Total Bases
+The totalBasesProp function calculates the percentage of games that the given player had a number of total bases either higher or lower than the threshold given.
+```{r}
+totalBasesProp("Winn", "Masyn", threshold = 3.5, year = 2025)
+```
+
+### Strikeouts
+The strikeoutsProp function calculates the percentage of games that the given pitcher had a number of strikeouts either higher or lower than the threshold given. 
+```{r}
+strikeoutsProp("May", "Dustin", threshold = 6.5, direction = "under")
+```
+
+### Earned Runs Allowed
+The runsAllowedProp function calculates the percentage of games that the given pitcher had a number of earned runs allowed either higher or lower than the threshold given. 
+```{r}
+runsAllowedProp("May", "Dustin", threshold = 3.5)
+```
+
+## Calculate Odds
+The probToOdds function takes a single probability and converts it from a probability to American odds. 
+```{r}
+probToOdds(probability = 75)
+```
+This function can be integrated with the previously defined functions as well. 
+```{r}
+probToOdds(runsAllowedProp("May", "Dustin", threshold = 3.5))
+```
+
+## Calculate Independent Combined Probability
+The parlayProp function calculates the combined probability of events happening, given that the events are independent. 
+```{r}
+parlayProp(probabilities = c(90, 45, 30, 12))
+```
+This function can also be integrated with the other -Prop functions. 
+```{r}
+parlayProp(probabilities = c(runsAllowedProp("May", "Dustin", threshold = 2.5), 
+                             hitsProp("Walker", "Jordan", threshold = 2.5)))
+```
+
+## Shiny Gadget
+The Shiny Gadget that accompanies this package allows a more usable interface for users. Instead of typing each function call directly into the console, a user can use the interface to select a player, a prop, a threshold, a year, and a direction. This allows calculations to be done in a simpler way and reduce the chances of user error.
+
+When the submit button is clicked, the results in both percentage and odds are output for the user.
+```{r, eval = FALSE}
+propGadget()
+```
+
+# Specific Example
+Imagine a user wanted to find Shohei Ohtani's FanGraphs ID and then figure out if they should place a bet on Shohei Ohtani having over 2.5 hits in a game. The user also wanted to use that in a parlay for the Dodgers game taking Mookie Betts over 2.5 total bases, Blake Snell over 5.5 strikeouts, and Tanner Scott under 0.5 runs allowed. The following example would accomplish this goal. 
+
+```{r example}
+library(baseballprops)
+#return fangraphs id
+getPlayerID("Ohtani", "Shohei")
+#find probability of Ohtani being over 2.5 hits
+hitsProp("Ohtani", "Shohei", threshold = 2.5, year = 2026, direction = "over")
+#calculate parlay probability of all listed events
+DodgersParlay <- parlayProp(probabilities = c(hitsProp("Ohtani", "Shohei", threshold = 2.5, year = 2026, direction = "over"), totalBasesProp("Betts", "Mookie", 2.5), strikeoutsProp("Snell", "Blake", 5.5), runsAllowedProp("Scott", "Tanner", 0.5, direction = "under")))
+#convert the probability to odds
+probToOdds(DodgersParlay)
+#This combination of functions will generate the odds of these events happening concurrently, given that they are independent from one another. The user can then use the combined odds or the resuts of the individual probabilities to inform their decision on wether to place the bet or not by comparing to the odds given by the sportsbook.
+```
+
+If the user wanted to calculate the individual odds and probabilties they could do so by using the shiny gadget. 
+```{r, eval = FALSE}
+propGadget()
+```
+
+The user could then take the odds provided, either within the parlay or for an individual, and compare to what the sportsbook is offering on the same bet. 
+
+
+
+# Limitations and Future Work
+There were a few limitations that I ran into while working on this project. Firstly, the prop functions that I have created are reliant on previously established functions from the baseballr package. These functions scrape the FanGraphs database for player data that matches the input given. However, due to the nature of these functions, results can be slow to be generated which can slow down the functionality of my package as a user calls the various functions. This impacts usability slightly but I could not resolve this issue.
+
+Another limitation is in the parlayProp function. This calculates the probability of multiple events happening at once by simply multiplying the probabilities together. This calculation assumes that the events are independent from one another, which is likely true in some cases but not necessarily in all cases. I attempted to modify my function to where a user could select whether events were independent or not, but I did not have all the information to perform a conditional probability calculation. Because of this, my parlayProp function is slightly limited in its functionality and may not be entirely accurate for all possible events. However, it still works for events that are not related to each other. 
+
+Lastly, another limitation is that currently, there are only four possible outcomes that have functions associated with them. In a real baseball game there are many more outcomes that one could place a bet on. However, for the scope of this project I chose to focus on hits and total bases for hitters and strikeouts and runs allowed for pitchers. In the future, I could expand upon these outcomes by building more functions. These functions would follow a similar structure to the ones already created and would fit within the project. I could also add them to the shiny gadget giving the gadget more functionality and usability for a user. There are many options for functions to add, such as walks, home-runs, or RBIs that could be beneficial for a user. 
+
+Within my package I have attempted to handle all possible error cases as best I can. This includes checking numeric values, providing default values, and validating all input before running any function. However, my functions still do need a player last name, first name, and a threshold in order to run properly. Additionally, if a players name is spelled wrong or has a special character the function will return that no data can be found on that player. This is another slight limitation, but one that I do not think can necessarily be resolved as that is due to the nature of the baseballr functions that I am integrating.
+
+To further expand the project I could also try to provide more nuanced calculations for probability, including joint probabilities. This was something I attempted in my initial work but could not figure out how to correctly implement. With more time and research I could likely figure out how to calculate probability for both independent and non-independent events. This would help improve functionality as well as not all events are guaranteed to be independent from each other, such as hits and total bases for the same player. 
+
+One other expansion could be within my Shiny Gadget. I could figure out a way to implement calculating the probability or odds of multiple events within the gadget. As of right now, it only takes in information for one prop on one player. Expanding this feature to accepting multiple players or multiple props would make it even more useful for a user. 
+
+# Conclusion
+Overall, the baseballprop package that I have created allows users to evaluate the odds of various outcomes based on historical player data. This package would help a user figure out which bets are most beneficial for them to place and provides functionality that is not currently available. 

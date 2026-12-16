@@ -13,5 +13,6 @@ parlayProp(probabilities)
 The probability of all events happening.
 }
 \description{
-This function calculates the combined probability of multiple events happening.
+This function calculates the combined probability of multiple events happening, assuming
+independence unless otherwise specified.
 }
