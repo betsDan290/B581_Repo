@@ -117,12 +117,16 @@ Imagine a user wanted to find Shohei Ohtani's FanGraphs ID and then figure out i
 
 ```{r example}
 library(baseballprops)
+
 #return fangraphs id
 getPlayerID("Ohtani", "Shohei")
+
 #find probability of Ohtani being over 2.5 hits
 hitsProp("Ohtani", "Shohei", threshold = 2.5, year = 2026, direction = "over")
+
 #calculate parlay probability of all listed events
 DodgersParlay <- parlayProp(probabilities = c(hitsProp("Ohtani", "Shohei", threshold = 2.5, year = 2026, direction = "over"), totalBasesProp("Betts", "Mookie", 2.5), strikeoutsProp("Snell", "Blake", 5.5), runsAllowedProp("Scott", "Tanner", 0.5, direction = "under")))
+
 #convert the probability to odds
 probToOdds(DodgersParlay)
 #This combination of functions will generate the odds of these events happening concurrently, given that they are independent from one another. The user can then use the combined odds or the resuts of the individual probabilities to inform their decision on wether to place the bet or not by comparing to the odds given by the sportsbook.
